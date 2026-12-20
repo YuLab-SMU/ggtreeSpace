@@ -11,7 +11,7 @@ title = NULL,
 xAxisLabels = NULL,
 yAxisLabels = NULL,
 tr.params = list(size = 1, colors = NULL, panel.grid = TRUE),
-sptr.params = list(tippoint = TRUE, tiplab = FALSE, labdir = "horizonal",
+sptr.params = list(tippoint = TRUE, tiplab = FALSE, labdir = "horizontal",
                     panel.grid = TRUE)
 )
 }
@@ -37,7 +37,8 @@ Users can add tip point, add tip label, set tip label direction and set
 background gird.}
 }
 \value{
-phylospm object
+A \code{GGally::ggmatrix} object containing the phylogenetic
+scatterplot matrix.
 }
 \description{
 This function creates a scatterplot matrix for comparing

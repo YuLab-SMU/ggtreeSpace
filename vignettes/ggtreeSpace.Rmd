@@ -157,7 +157,7 @@ p %<+% tdex +
     geom_tippoint() +
     geom_tsheatmap(
         trait = "z", alpha = 0.7,
-        resolution = 0.01, bin = 24
+        resolution = 0.01, bins = 24
     ) +
     scale_fill_manual(
         values = col,

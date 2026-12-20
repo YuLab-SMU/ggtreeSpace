@@ -4,7 +4,7 @@
 \alias{geom_treespace}
 \title{A layer of phylomorphospace}
 \usage{
-geom_treespace(tr, trait, mapping = NULL, ...)
+geom_treespace(tr, trait, mapping = NULL, layout = "equal_angle", ...)
 }
 \arguments{
 \item{tr}{a tree object. This should be an object of class that is
@@ -22,14 +22,18 @@ represents a tree tip or node.
 
 \item{mapping}{aesthetic mapping}
 
+\item{layout}{ggtree layout name, default `"equal_angle"`.}
+
 \item{...}{additional parameters for customization with `geom_tree`. Please
 use `?ggtree::geom_tree` for more information.}
 }
 \value{
-ggplot object
+a standard ggplot2 layer (from `ggtree::geom_tree()`).
 }
 \description{
-A layer of phylomorphospace
+直接返回一个标准 ggplot2 图层（由 `ggtree::geom_tree()` 构造），
+可像普通图层一样用 `+` 添加到 ggplot 对象上。默认 `layout = "equal_angle"`
+绘制节点间的直线段。
 }
 \examples{
 library(ggplot2)

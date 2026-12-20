@@ -1,6 +1,9 @@
-# ggtreeSpace 1.10.0
+# ggtreeSpace 1.11.0.001
 
-+ Bioconductor RELEASE_3_24 (2026-11-25, Wed)
++ `ggtreespace()` now follows the standard `ggtree()` pipeline and returns a genuine `ggtree` object; trait coordinates are stored in the tree data's `x`/`y` columns before plotting (2026-12-20, Sun)
++ fix trait row alignment and ancestor reconstruction; `geom_treespace()` returns a standard `geom_tree()` layer; remove helper exports `make_ts_data()` and `layout_treespace()` (2026-12-20, Sun)
++ `geom_tsheatmap()` returns a standard ggplot2 layer with build-time data and input validation (2026-12-18, Fri)
++ fix `phylospm()` trait alignment, tip labels and returned `ggmatrix` class (2026-12-18, Fri)
 
 # ggtreeSpace 1.10.0
 

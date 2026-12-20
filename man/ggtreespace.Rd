@@ -4,7 +4,7 @@
 \alias{ggtreespace}
 \title{Plot phylomorphospace}
 \usage{
-ggtreespace(tr, trait, mapping = NULL, ...)
+ggtreespace(tr, trait, mapping = NULL, layout = "equal_angle", ...)
 }
 \arguments{
 \item{tr}{a tree object. This should be an object of class that is
@@ -18,19 +18,27 @@ represents a tree tip or node.
     for internal nodes.
 
     For data equal to the total number of nodes, values are directly used as
-    node coordinates.}
+    node coordinates.
+
+    For a `treedata` object, a character vector of two column names is also
+    accepted; tip-only columns are completed with reconstructed ancestors.}
 
 \item{mapping}{aesthetic mapping}
+
+\item{layout}{ggtree layout name, default `"equal_angle"`.}
 
 \item{...}{additional parameters for customization with `ggtree`. Please
 use `?ggtree::ggtree` for more information.}
 }
 \value{
-ggtreeSpace object
+a `ggtree` object.
 }
 \description{
 This function plots a phylomorphospace by mapping a tree
-object onto a vector space like morphospace.
+object onto a vector space like morphospace. The trait coordinates are
+placed in the tree data's `x`/`y` columns and plotted through ggtree's
+standard `ggtree()`/`geom_tree()` pipeline, so all ggtree annotation layers
+and data integration via `%<+%` work as usual.
 }
 \examples{
 library(ggtree)

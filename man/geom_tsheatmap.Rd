@@ -18,7 +18,9 @@ and  trait, or a trait name present in the plot data.}
 use `?ggplot2::geom_contour_filled` for more information.}
 }
 \value{
-ggplot object
+A standard ggplot2 layer (`Layer` object) from
+  `ggplot2::geom_contour_filled()`; the heat-map data is computed at build
+  time, so the layer works on either side of `%<+%` annotation.
 }
 \description{
 Add a layer of heat map with trait data
@@ -43,7 +45,7 @@ tdex <- data.frame(
 p <- ggtreespace(tr, td)
 p \%<+\% tdex +
     geom_tippoint() +
-    geom_tsheatmap(trait = "z", alpha = 0.7, resolution = 0.01, bin = 24) +
+    geom_tsheatmap(trait = "z", alpha = 0.7, resolution = 0.01, bins = 24) +
     scale_fill_manual(
         values = col,
         guide = guide_colorsteps(show.limits = TRUE)

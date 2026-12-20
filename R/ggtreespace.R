@@ -1,7 +1,10 @@
 #' @title Plot phylomorphospace
 #'
 #' @description This function plots a phylomorphospace by mapping a tree
-#' object onto a vector space like morphospace.
+#' object onto a vector space like morphospace. The trait coordinates are
+#' placed in the tree data's `x`/`y` columns and plotted through ggtree's
+#' standard `ggtree()`/`geom_tree()` pipeline, so all ggtree annotation layers
+#' and data integration via `%<+%` work as usual.
 #' @param tr a tree object. This should be an object of class that is
 #'           compatible with `ggtree`, typically an object of class
 #'           `phylo` or `treedata`.
@@ -13,13 +16,16 @@
 #'
 #'     For data equal to the total number of nodes, values are directly used as
 #'     node coordinates.
+#'
+#'     For a `treedata` object, a character vector of two column names is also
+#'     accepted; tip-only columns are completed with reconstructed ancestors.
 #' @param mapping aesthetic mapping
+#' @param layout ggtree layout name, default `"equal_angle"`.
 #' @param ... additional parameters for customization with `ggtree`. Please
 #' use `?ggtree::ggtree` for more information.
-#' @return ggtreeSpace object
+#' @return a `ggtree` object.
 #' @importFrom ggtree ggtree
 #' @importFrom ggplot2 labs
-#' @importFrom ggplot2 coord_cartesian
 #' @examples
 #' library(ggtree)
 #' library(phytools)
@@ -31,73 +37,16 @@
 #'     geom_tippoint()
 #'
 #' @export
-ggtreespace <- function(tr, trait, mapping = NULL, ...) {
-  
-    if (is.null(trait)) {
-        stop("Traits data is required.")
-    }
-  
-    if (!is.data.frame(trait) && !is.matrix(trait) && !is.vector(trait)) {
-      stop("The input trait data must be a data frame, matrix, or vector 
-           cotaining trait names.")
-    }
-  
-    if (is.data.frame(trait) || is.matrix(trait)) {
-      if (is.null(colnames(trait)) || length(colnames(trait)) == 0) {
-        c <- c("x", "y")
-      } else {
-        c <- colnames(trait)
-      }
-    
-    trd <- make_ts_data(tr, trait)
+ggtreespace <- function(tr, trait, mapping = NULL, layout = "equal_angle", ...) {
+    trd <- .treespace_data(tr, trait)
+    trait_names <- attr(trd, "trait_names")
 
-    p <- ggtree(trd,
+    ggtree::ggtree(
+        trd,
         mapping = mapping,
-        layout = "equal_angle",
+        layout = layout,
         ...
     ) +
         theme_treespace() +
-        labs(
-            x = c[1],
-            y = c[2]
-        )
-
-    suppressMessages(p <- p + coord_cartesian())
-
-    class(p) <- c("ggtreeSpace", class(p))
-
-    return(p)
-    } 
-  
-    if (is.vector(trait)){
-      
-      if (!inherits(tr, "treedata")){
-        stop("Only treedata object supports internal calling.")
-      }
-      
-      if (length(trait) == 1){
-        stop("More than one traits is needed.")
-      }
-      
-      if (length(trait) > 2) {
-        warning("Only the first 2 trait data names will be used.")
-      }
-      
-      
-      p <- ggtree(tr, mapping = mapping, layout = intern_call, 
-                  layout.params = list(t = trait, as.graph = FALSE)) +
-              theme_treespace() +
-              labs(
-                  x = trait[1],
-                  y = trait[2]
-                  )
-      
-      suppressMessages(p <- p + coord_cartesian())
-      
-      class(p) <- c("ggtreeSpace", class(p))
-      
-      return(p)
-    } 
+        ggplot2::labs(x = trait_names[1], y = trait_names[2])
 }
-
-
