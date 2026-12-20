@@ -1,14 +1,18 @@
-#' Add a layer of heat map with trait data
+#' Add a filled contour layer of trait values in treespace
+#'
+#' Interpolate a trait over the morphospace and draw filled contour levels.
+#' The layer data is computed at build time, so the layer works on either side
+#' of `%<+%` annotation.
 #'
 #' @param trait trait data. It can be either a data frame with node numbers
-#' and  trait, or a trait name present in the plot data.
-#' @param resolution resolution of the heat map
+#' and trait, or a trait name present in the plot data.
+#' @param resolution resolution of the interpolation grid
 #' @param bins number of contour bins
 #' @param ... additional parameters for `geom_contour_filled`. Please
 #' use `?ggplot2::geom_contour_filled` for more information.
 #'
 #' @return A standard ggplot2 layer (`Layer` object) from
-#'   `ggplot2::geom_contour_filled()`; the heat-map data is computed at build
+#'   `ggplot2::geom_contour_filled()`; the contour data is computed at build
 #'   time, so the layer works on either side of `%<+%` annotation.
 #' @examples
 #'
@@ -19,10 +23,6 @@
 #'
 #' tr <- rtree(15)
 #' td <- fastBM(tr, nsim = 2, bounds = c(0, Inf))
-#' col <- colorRampPalette(c(
-#'     "#FFFFCC", "#FFEDA0", "#FED976", "#FEB24C",
-#'     "#FD8D3C", "#FC4E2A", "#E31A1C", "#B10026"
-#' ))(24)
 #' tdex <- data.frame(
 #'     z = fastBM(tr, nsim = 1, bounds = c(0, Inf)),
 #'     node = 1:15
@@ -30,20 +30,12 @@
 #' p <- ggtreespace(tr, td)
 #' p %<+% tdex +
 #'     geom_tippoint() +
-#'     geom_tsheatmap(trait = "z", alpha = 0.7, resolution = 0.01, bins = 24) +
-#'     scale_fill_manual(
-#'         values = col,
-#'         guide = guide_colorsteps(show.limits = TRUE)
-#'     ) +
-#'     theme_treespace2() +
-#'     theme(
-#'         legend.key.height = unit(1, "null"),
-#'         legend.justification.top = "right"
-#'     )
+#'     geom_tscontour(trait = "z", alpha = 0.7, resolution = 0.01, bins = 24) +
+#'     theme_treespace2()
 #' @export
 #' @importFrom ggplot2 geom_contour_filled aes after_stat
 #' @importFrom rlang .data
-geom_tsheatmap <- function(trait, resolution = 0.001, bins = 24, ...) {
+geom_tscontour <- function(trait, resolution = 0.001, bins = 24, ...) {
     ggplot2::geom_contour_filled(
         data = function(d) make_hm_data(d, trait, resolution),
         mapping = aes(
@@ -52,6 +44,47 @@ geom_tsheatmap <- function(trait, resolution = 0.001, bins = 24, ...) {
         ),
         bins = bins,
         inherit.aes = FALSE,
+        ...
+    )
+}
+
+
+#' @rdname geom_tscontour
+#' @export
+geom_tsheatmap <- function(trait, resolution = 0.001, bins = 24, ...) {
+    .Deprecated("geom_tscontour")
+    geom_tscontour(trait = trait, resolution = resolution, bins = bins, ...)
+}
+
+
+#' Add a filled 2D density layer of points in treespace
+#'
+#' A thin wrapper around `ggplot2::geom_density_2d_filled()` for showing
+#' the density of tips (or other points) in morphospace.
+#'
+#' @param mapping aesthetic mapping, passed to `geom_density_2d_filled()`
+#' @param data data to use for this layer; defaults to the plot data
+#' @param bins number of density contour bins
+#' @param ... additional parameters for `geom_density_2d_filled()`
+#'
+#' @return A standard ggplot2 layer from `geom_density_2d_filled()`.
+#' @examples
+#' library(ggtree)
+#' library(phytools)
+#' library(ggtreeSpace)
+#'
+#' tr <- rtree(30)
+#' td <- fastBM(tr, nsim = 2)
+#' ggtreespace(tr, td) +
+#'     geom_tsdensity() +
+#'     geom_tippoint()
+#' @export
+#' @importFrom ggplot2 geom_density_2d_filled
+geom_tsdensity <- function(mapping = NULL, data = NULL, ..., bins = 24) {
+    ggplot2::geom_density_2d_filled(
+        mapping = mapping,
+        data = data,
+        bins = bins,
         ...
     )
 }
@@ -80,7 +113,7 @@ make_hm_data <- function(data, trait, resolution) {
     }
 
     # 临时列名承接 trait 值，避免与 plot data 已有列（x/y/label/...）冲突
-    value_col <- ".tsheatmap_value"
+    value_col <- ".tscontour_value"
     while (value_col %in% names(data)) {
         value_col <- paste0(value_col, "_")
     }

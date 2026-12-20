@@ -87,6 +87,45 @@ test_that("ggtreespace rejects invalid trait inputs", {
     )
 })
 
+test_that("ggtreespace accepts PCA objects and uses PC labels", {
+    set.seed(123)
+    tr <- ape::rtree(12)
+    traits <- phytools::fastBM(tr, nsim = 5)
+    pca <- stats::prcomp(traits, scale. = TRUE)
+
+    p <- suppressMessages(ggtreeSpace::ggtreespace(tr, pca))
+    expect_match(p$labels$x, "^PC1 \\(")
+    expect_match(p$labels$y, "^PC2 \\(")
+
+    pca_rev <- pca
+    pca_rev$x <- pca$x[rev(seq_len(nrow(pca$x))), , drop = FALSE]
+    p_rev <- suppressMessages(ggtreeSpace::ggtreespace(tr, pca_rev))
+    expect_equal(p$data$x, p_rev$data$x, ignore_attr = TRUE)
+    expect_equal(p$data$y, p_rev$data$y, ignore_attr = TRUE)
+})
+
+test_that("ggtreespace ci=TRUE adds confidence intervals for ancestral states", {
+    set.seed(123)
+    tr <- ape::rtree(10)
+    td <- phytools::fastBM(tr, nsim = 2)
+
+    p <- suppressMessages(ggtreeSpace::ggtreespace(tr, td, ci = TRUE))
+    expect_true(all(c("xmin", "xmax", "ymin", "ymax") %in% names(p$data)))
+    expect_no_error(ggplot2::ggplot_build(p + ggtree::geom_tippoint()))
+
+    fitx <- phytools::fastAnc(tr, td[, 1], vars = TRUE, CI = TRUE)
+    ids <- as.integer(names(fitx$ace))
+    idx <- match(ids, p$data$node)
+    expect_equal(p$data$xmin[idx], fitx$CI95[, 1], ignore_attr = TRUE)
+    expect_equal(p$data$xmax[idx], fitx$CI95[, 2], ignore_attr = TRUE)
+
+    all_nodes <- rbind(td, matrix(0, nrow = ape::Nnode(tr), ncol = 2))
+    expect_error(
+        ggtreeSpace::ggtreespace(tr, all_nodes, ci = TRUE),
+        "Confidence intervals require tip-level trait data"
+    )
+})
+
 test_that("ggtreespace returns a genuine ggtree object with correct angle and layers", {
     set.seed(123)
     tr <- ape::rtree(10)
@@ -122,4 +161,29 @@ test_that("geom_treespace returns a standard ggplot2 layer", {
     layer <- ggtreeSpace::geom_treespace(tr, td)
     expect_s3_class(layer, "Layer")
     expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + layer))
+})
+
+test_that("ggtreespace and geom_treespace support ggiraph interactive mode", {
+    testthat::skip_if_not_installed("ggiraph")
+    set.seed(123)
+    tr <- ape::rtree(10)
+    td <- phytools::fastBM(tr, nsim = 2)
+
+    ggtree::ggtree_set_interactive()
+    on.exit(ggtree::ggtree_unset_interactive(), add = TRUE)
+
+    p <- suppressMessages(ggtreeSpace::ggtreespace(
+        tr, td,
+        mapping = ggplot2::aes(tooltip = node, data_id = node)
+    ))
+    widget <- withVisible(print(p))$value
+    expect_s3_class(widget, "girafe")
+    expect_true(grepl("data-id", widget$x$html[1], fixed = TRUE))
+
+    layer <- ggplot2::ggplot() +
+        ggtreeSpace::geom_treespace(
+            tr, td,
+            mapping = ggplot2::aes(tooltip = node, data_id = node)
+        )
+    expect_s3_class(ggiraph::girafe(ggobj = layer), "girafe")
 })

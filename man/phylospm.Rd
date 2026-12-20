@@ -2,29 +2,61 @@
 % Please edit documentation in R/phylospm.R
 \name{phylospm}
 \alias{phylospm}
-\title{Plot phylogenetic scatterplot matrix.}
+\title{Plot phylogenetic scatterplot matrix}
 \usage{
 phylospm(
-tr,
-traits = NULL,
-title = NULL,
-xAxisLabels = NULL,
-yAxisLabels = NULL,
-tr.params = list(size = 1, colors = NULL, panel.grid = TRUE),
-sptr.params = list(tippoint = TRUE, tiplab = FALSE, labdir = "horizontal",
-                    panel.grid = TRUE)
+  tr,
+  traits = NULL,
+  title = NULL,
+  xAxisLabels = NULL,
+  yAxisLabels = NULL,
+  diag = c("tree", "density", "histogram", "hist", "none"),
+  upper = c("treespace", "cor", "none"),
+  lower = c("treespace", "cor", "none"),
+  mapping = NULL,
+  cor.method = c("pearson", "spearman", "kendall"),
+  bins = 30,
+  facet = NULL,
+  tr.params = list(size = 1, colors = NULL, panel.grid = TRUE),
+  sptr.params = list(tippoint = TRUE, tiplab = FALSE, labdir = "horizontal", panel.grid =
+    TRUE)
 )
 }
 \arguments{
 \item{tr}{A phylogenetic tree}
 
-\item{traits}{A data frame containing multiple column of trait data}
+\item{traits}{A data frame or matrix containing multiple columns of trait
+data}
 
 \item{title}{Set the title for the phylogenetic scatterplot matrix}
 
 \item{xAxisLabels}{Set the label of the x axis}
 
 \item{yAxisLabels}{Set the label of the y axis}
+
+\item{diag}{Panel type on the diagonal: `"tree"` (branches coloured by the
+trait), `"density"`, `"histogram"` (`"hist"` is accepted as an alias), or
+`"none"`.}
+
+\item{upper}{Panel type above the diagonal: `"treespace"`, `"cor"` or
+`"none"`.}
+
+\item{lower}{Panel type below the diagonal: `"treespace"`, `"cor"` or
+`"none"`.}
+
+\item{mapping}{Optional aesthetic mapping for tip points in the
+`"treespace"` panels, for example `aes(color = group)`. The mapped columns
+must be present in the tree data (for example after
+`tidytree::full_join()`).}
+
+\item{cor.method}{Correlation method for `"cor"` panels, passed to
+`stats::cor()`.}
+
+\item{bins}{Number of bins for `"histogram"` diagonal panels.}
+
+\item{facet}{Optional formula or character vector passed to
+`ggplot2::facet_wrap()` for each panel. Facet variables must be available
+in the tree/tip data.}
 
 \item{tr.params}{List of parameters to customize the phylogenetic tree
 with continuous trait mapping as continuous colors on the branch.

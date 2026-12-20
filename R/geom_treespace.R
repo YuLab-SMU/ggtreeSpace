@@ -16,7 +16,7 @@
 #' @importFrom phytools fastAnc
 #' @importFrom ggtree fortify
 #' @noRd
-.treespace_data <- function(tr, trait) {
+.treespace_data <- function(tr, trait, ci = FALSE) {
     if (is.null(trait)) {
         stop("Trait data is required.", call. = FALSE)
     }
@@ -31,6 +31,26 @@
     # 按节点编号排序，后面用 trd$node 直接索引坐标矩阵
     trd <- ggtree::fortify(tr)
     trd <- trd[order(trd$node), , drop = FALSE]
+
+    # ---- 支持 PCA/PCoA 投影对象 ----
+    pca_names <- NULL
+    if (inherits(trait, "prcomp")) {
+        if (is.null(trait$x) || ncol(trait$x) < 2) {
+            stop("A `prcomp` object must contain at least two principal components.",
+                call. = FALSE)
+        }
+        pct <- trait$sdev^2 / sum(trait$sdev^2) * 100
+        pca_names <- sprintf("PC%d (%.1f%%)", 1:2, pct[1:2])
+        trait <- trait$x[, 1:2, drop = FALSE]
+    } else if (inherits(trait, "princomp")) {
+        if (is.null(trait$scores) || ncol(trait$scores) < 2) {
+            stop("A `princomp` object must contain at least two components.",
+                call. = FALSE)
+        }
+        pct <- trait$sdev^2 / sum(trait$sdev^2) * 100
+        pca_names <- sprintf("PC%d (%.1f%%)", 1:2, pct[1:2])
+        trait <- trait$scores[, 1:2, drop = FALSE]
+    }
 
     # ---- 统一成两列数值矩阵 + 原始列名 ----
     if (is.character(trait)) {
@@ -51,12 +71,16 @@
                 call. = FALSE)
         }
         raw <- as.matrix(trait[, 1:2, drop = FALSE])
-        trait_names <- colnames(trait)
-        if (is.null(trait_names) || length(trait_names) < 2 ||
-            anyNA(trait_names[1:2]) || any(trait_names[1:2] == "")) {
-            trait_names <- c("x", "y")
+        if (!is.null(pca_names)) {
+            trait_names <- pca_names
         } else {
-            trait_names <- trait_names[1:2]
+            trait_names <- colnames(trait)
+            if (is.null(trait_names) || length(trait_names) < 2 ||
+                anyNA(trait_names[1:2]) || any(trait_names[1:2] == "")) {
+                trait_names <- c("x", "y")
+            } else {
+                trait_names <- trait_names[1:2]
+            }
         }
     } else {
         stop("`trait` must be a numeric matrix/data.frame with two columns, ",
@@ -100,6 +124,9 @@
     }
 
     if (nr == nn) {
+        if (isTRUE(ci)) {
+            stop("Confidence intervals require tip-level trait data.", call. = FALSE)
+        }
         coords <- raw
     } else {
         # 若行名是 tip.label 的一个排列，先按树 tip 顺序重排行
@@ -109,15 +136,43 @@
         }
         # 对齐到树 tip 顺序后，用 tip.label 作为名字调用 fastAnc
         rownames(raw) <- phy$tip.label
-        anc <- apply(raw, 2, phytools::fastAnc, tree = phy)
-        anc <- as.matrix(anc)
+        if (isTRUE(ci)) {
+            fit1 <- phytools::fastAnc(phy, raw[, 1], vars = TRUE, CI = TRUE)
+            fit2 <- phytools::fastAnc(phy, raw[, 2], vars = TRUE, CI = TRUE)
+            anc <- matrix(c(fit1$ace, fit2$ace), ncol = 2)
+            ci1 <- fit1$CI95
+            ci2 <- fit2$CI95
+            if (!is.null(names(fit1$ace))) {
+                rownames(anc) <- names(fit1$ace)
+            }
+        } else {
+            anc <- apply(raw, 2, phytools::fastAnc, tree = phy)
+            anc <- as.matrix(anc)
+        }
         if (!is.null(rownames(anc))) {
             node_id <- suppressWarnings(as.integer(rownames(anc)))
             if (!anyNA(node_id)) {
-                anc <- anc[order(node_id), , drop = FALSE]
+                ord <- order(node_id)
+                anc <- anc[ord, , drop = FALSE]
+                if (isTRUE(ci)) {
+                    ci1 <- ci1[ord, , drop = FALSE]
+                    ci2 <- ci2[ord, , drop = FALSE]
+                }
             }
         }
         coords <- rbind(raw, anc)
+        if (isTRUE(ci)) {
+            bounds <- rbind(
+                cbind(raw[, 1], raw[, 1]),
+                ci1
+            )
+            bounds_y <- rbind(
+                cbind(raw[, 2], raw[, 2]),
+                ci2
+            )
+            colnames(bounds) <- c("min", "max")
+            colnames(bounds_y) <- c("min", "max")
+        }
     }
 
     coords <- as.matrix(coords)
@@ -129,6 +184,12 @@
     # 直接把性状坐标写进 ggtree 标准坐标列 x/y，后续图层全部走 ggtree 默认 mapping
     trd$x <- as.numeric(coords[trd$node, 1])
     trd$y <- as.numeric(coords[trd$node, 2])
+    if (isTRUE(ci)) {
+        trd$xmin <- as.numeric(bounds[trd$node, 1])
+        trd$xmax <- as.numeric(bounds[trd$node, 2])
+        trd$ymin <- as.numeric(bounds_y[trd$node, 1])
+        trd$ymax <- as.numeric(bounds_y[trd$node, 2])
+    }
 
     # 在性状空间中重算枝长为节点与父节点的欧氏距离
     parent_idx <- match(trd$parent, trd$node)
@@ -147,7 +208,9 @@
 #'
 #' 直接返回一个标准 ggplot2 图层（由 `ggtree::geom_tree()` 构造），
 #' 可像普通图层一样用 `+` 添加到 ggplot 对象上。默认 `layout = "equal_angle"`
-#' 绘制节点间的直线段。
+#' 绘制节点间的直线段。交互式图形可使用 ggtree 的 ggiraph 集成：在
+#' `mapping` 中映射 `tooltip` 和 `data_id`，并用 `ggtree::ggtree_set_interactive()`
+#' 或 `ggiraph::girafe()` 输出交互式图形。
 #'
 #' @param tr a tree object. This should be an object of class that is
 #'           compatible with `ggtree`, typically an object of class
@@ -159,7 +222,9 @@
 #'     for internal nodes.
 #'
 #'     For data equal to the total number of nodes, values are directly used as
-#'     node coordinates.
+#'     node coordinates. A `prcomp` or `princomp` object is also accepted, in
+#'     which case the first two principal components are used and the axis
+#'     labels include the percentage of variance explained.
 #' @param mapping aesthetic mapping
 #' @param layout ggtree layout name, default `"equal_angle"`.
 #' @param ... additional parameters for customization with `geom_tree`. Please

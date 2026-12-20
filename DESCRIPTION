@@ -1,6 +1,6 @@
 Package: ggtreeSpace
 Title: Visualizing Phylomorphospaces using 'ggtree'
-Version: 1.11.0.001
+Version: 1.11.0.002
 Authors@R: c(
        person("Guangchuang", "Yu", 
               email = "guangchuangyu@gmail.com", 
@@ -34,15 +34,19 @@ Imports:
     tidyr,
     tidyselect
 Suggests:
+    ggiraph,
     knitr,
-    prettydoc,
+    quarto,
     rmarkdown,
+    tidytree,
+    withr,
+    yulab.utils,
     testthat (>= 3.0.0)
 License: Artistic-2.0
+VignetteBuilder: quarto
 biocViews: Annotation, Visualization, Phylogenetics, Software
 BugReports: https://github.com/YuLab-SMU/ggtreeSpace/issues 
 URL: https://github.com/YuLab-SMU/ggtreeSpace
 Encoding: UTF-8
-VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.1

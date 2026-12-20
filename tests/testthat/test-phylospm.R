@@ -78,3 +78,58 @@ test_that("phylospm validates trait input", {
         "must be numeric"
     )
 })
+
+test_that("phylospm supports diag, upper and lower panel types", {
+    testthat::skip_if_not_installed("GGally")
+
+    set.seed(1)
+    tr <- ape::rtree(6)
+    td <- phytools::fastBM(tr, nsim = 3)
+    colnames(td) <- c("a", "b", "c")
+
+    p <- suppressMessages(ggtreeSpace::phylospm(
+        tr, td,
+        diag = "histogram", upper = "cor", lower = "treespace",
+        bins = 5
+    ))
+    expect_length(p$plots, 9L)
+    expect_no_error(ggplot2::ggplot_build(p$plots[[1]]))
+    expect_no_error(ggplot2::ggplot_build(p$plots[[2]]))
+    expect_no_error(ggplot2::ggplot_build(p$plots[[4]]))
+
+    p2 <- suppressMessages(ggtreeSpace::phylospm(
+        tr, td,
+        diag = "density", upper = "none", lower = "cor"
+    ))
+    expect_no_error(ggplot2::ggplot_build(p2$plots[[1]]))
+    expect_no_error(ggplot2::ggplot_build(p2$plots[[4]]))
+})
+
+test_that("phylospm supports grouping mapping and faceting from tree data", {
+    testthat::skip_if_not_installed("GGally")
+
+    set.seed(1)
+    tr <- ape::rtree(6)
+    td <- phytools::fastBM(tr, nsim = 3)
+    colnames(td) <- c("a", "b", "c")
+    tip_data <- data.frame(
+        node = seq_len(ape::Ntip(tr)),
+        group = rep(c("A", "B"), each = 3)
+    )
+    trg <- tidytree::full_join(tr, tip_data, by = "node")
+
+    p <- suppressMessages(ggtreeSpace::phylospm(
+        trg, td,
+        upper = "cor", lower = "treespace",
+        mapping = ggplot2::aes(color = group)
+    ))
+    expect_no_error(ggplot2::ggplot_build(p$plots[[4]]))
+
+    pf <- suppressMessages(ggtreeSpace::phylospm(
+        trg, td,
+        diag = "density", upper = "cor", lower = "none",
+        facet = ~ group
+    ))
+    expect_no_error(ggplot2::ggplot_build(pf$plots[[1]]))
+    expect_no_error(ggplot2::ggplot_build(pf$plots[[2]]))
+})

@@ -75,7 +75,7 @@ test_that("make_hm_data validates trait input and interpolation resolution", {
 })
 
 
-test_that("geom_tsheatmap returns a contour layer that builds on either side of %<+%", {
+test_that("geom_tscontour returns a contour layer that builds on either side of %<+%", {
     testthat::skip_if_not_installed("interp")
     # %<+% 触发 tidytree 的 tbl_tree 检查提示（cli_alert_info 不受 suppressMessages 控制）
     withr::local_options(list(check.tbl_tree.verbose = FALSE))
@@ -88,7 +88,7 @@ test_that("geom_tsheatmap returns a contour layer that builds on either side of 
         node = seq_len(ape::Ntip(tr))
     )
 
-    layer <- ggtreeSpace::geom_tsheatmap("z", resolution = 0.1)
+    layer <- ggtreeSpace::geom_tscontour("z", resolution = 0.1)
     expect_s3_class(layer, "LayerInstance")
     expect_true(is.function(layer$data))
     expect_equal(layer$stat_params$bins, 24)
@@ -98,13 +98,34 @@ test_that("geom_tsheatmap returns a contour layer that builds on either side of 
     # 热map 在数据注解之后添加
     expect_no_error(suppressMessages(suppressWarnings(
         ggplot2::ggplot_build(
-            ggtree::`%<+%`(p, tdex) + ggtreeSpace::geom_tsheatmap("z", resolution = 0.1)
+            ggtree::`%<+%`(p, tdex) + ggtreeSpace::geom_tscontour("z", resolution = 0.1)
         )
     )))
     # 图层先于数据注解添加
     expect_no_error(suppressMessages(suppressWarnings(
         ggplot2::ggplot_build(
-            ggtree::`%<+%`(p + ggtreeSpace::geom_tsheatmap("z", resolution = 0.1), tdex)
+            ggtree::`%<+%`(p + ggtreeSpace::geom_tscontour("z", resolution = 0.1), tdex)
         )
     )))
+})
+
+test_that("geom_tsheatmap is a deprecated alias of geom_tscontour", {
+    expect_warning(
+        layer <- ggtreeSpace::geom_tsheatmap("z", resolution = 0.1),
+        "deprecated"
+    )
+    expect_s3_class(layer, "LayerInstance")
+})
+
+test_that("geom_tsdensity returns a standard 2D density layer", {
+    set.seed(123)
+    tr <- ape::rtree(30)
+    td <- phytools::fastBM(tr, nsim = 2)
+    p <- suppressMessages(ggtreeSpace::ggtreespace(tr, td))
+
+    layer <- ggtreeSpace::geom_tsdensity()
+    expect_s3_class(layer, "Layer")
+    expect_no_error(suppressWarnings({
+        ggplot2::ggplot_build(p + layer)
+    }))
 })

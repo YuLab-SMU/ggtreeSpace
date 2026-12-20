@@ -18,7 +18,9 @@ represents a tree tip or node.
     for internal nodes.
 
     For data equal to the total number of nodes, values are directly used as
-    node coordinates.}
+    node coordinates. A `prcomp` or `princomp` object is also accepted, in
+    which case the first two principal components are used and the axis
+    labels include the percentage of variance explained.}
 
 \item{mapping}{aesthetic mapping}
 
@@ -33,7 +35,9 @@ a standard ggplot2 layer (from `ggtree::geom_tree()`).
 \description{
 直接返回一个标准 ggplot2 图层（由 `ggtree::geom_tree()` 构造），
 可像普通图层一样用 `+` 添加到 ggplot 对象上。默认 `layout = "equal_angle"`
-绘制节点间的直线段。
+绘制节点间的直线段。交互式图形可使用 ggtree 的 ggiraph 集成：在
+`mapping` 中映射 `tooltip` 和 `data_id`，并用 `ggtree::ggtree_set_interactive()`
+或 `ggiraph::girafe()` 输出交互式图形。
 }
 \examples{
 library(ggplot2)

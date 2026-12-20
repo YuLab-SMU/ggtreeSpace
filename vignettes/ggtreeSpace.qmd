@@ -1,0 +1,118 @@
+---
+title: "ggtreeSpace: visualizing phylomorphospaces with ggtree"
+author:
+- name: Guangchuang Yu
+  email: guangchuangyu@gmail.com
+  affiliation: Department of Bioinformatics, School of Basic Medical Sciences, Southern Medical University
+- name: Lin Li
+  email: williamlee2220@gmail.com
+date: "`r Sys.Date()`"
+vignette: >
+  %\VignetteIndexEntry{ggtreeSpace}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  warning = FALSE,
+  message = FALSE
+)
+library(ggtreeSpace)
+library(ggtree)
+library(phytools)
+library(ggplot2)
+library(yulab.utils)
+```
+
+# Introduction
+
+A phylomorphospace places the nodes of a phylogenetic tree in a two-dimensional
+trait space, so that branches trace evolutionary changes in morphology or
+ecology. `r Biocpkg("ggtreeSpace")` extends `r Biocpkg("ggtree")` with tools for
+visualizing phylomorphospaces using the grammar of graphics implemented in
+`r Biocpkg("ggtree")` and `r CRANpkg("ggplot2")`.
+
+The package provides:
+
+* `ggtreespace()` to build a phylomorphospace plot from a tree and two traits,
+  reconstructing ancestral states when only tip values are supplied;
+* `geom_treespace()` to add a phylomorphospace as a standard `ggplot2` layer;
+* `geom_tscontour()` and `geom_tsdensity()` to display trait landscapes and tip
+  density in morphospace;
+* `phylospm()` to compare multiple traits in a phylogenetic scatterplot matrix.
+
+The plotting functions return ordinary `ggtree` or `ggplot` objects, so layers,
+themes, associated data and extensions from `r Biocpkg("ggtree")` and
+`r CRANpkg("ggplot2")` can be added in the usual way.
+
+# Quick start
+
+A basic phylomorphospace can be plotted with `ggtreespace()`. When the trait
+matrix has one row per tip, ancestral traits are estimated for internal nodes
+with `phytools::fastAnc()`:
+
+```{r}
+#| label: quick-start-phylomorphospace
+#| fig-width: 6
+#| fig-height: 5
+set.seed(123)
+tr <- rtree(15)
+td <- fastBM(tr, nsim = 2)
+
+ggtreespace(tr, td) +
+    geom_tippoint(size = 2)
+```
+
+Trait coordinates are stored in the `x`/`y` columns of the tree data, so the
+result is a `ggtree` object and standard layers such as `geom_tiplab()` and
+`geom_tippoint()` work as usual. For the layer form, use
+`ggplot() + geom_treespace(tr, td)`. `ggtreespace()` also accepts `prcomp` and
+`princomp` objects, and `ci = TRUE` adds ancestral-state confidence intervals.
+
+Multiple traits can be compared with `phylospm()`:
+
+```{r}
+#| label: quick-start-phylospm
+#| fig-width: 7
+#| fig-height: 7
+set.seed(1)
+traits <- fastBM(tr, nsim = 4)
+
+phylospm(tr, traits,
+    diag = "density",
+    upper = "cor",
+    lower = "treespace"
+)
+```
+
+# Full documentation
+
+Please go to <https://yulab-smu.top/treedata-book-2ed/> for the full
+documentation. The relevant section of the book is:
+
+- [Visualizing Phylomorphospace with ggtreeSpace](https://yulab-smu.top/treedata-book-2ed/16_ggtree_exts-others.html#sec-ggtreeSpace)
+
+It covers basic phylomorphospace plots, embedding a tree in arbitrary
+two-dimensional spaces (such as maps, tissue images and single-cell
+embeddings), trait contours and density, PCA/PCoA projections, ancestral-state
+uncertainty, the phylogenetic scatterplot matrix, and interactive exploration
+with `ggiraph`.
+
+# Citation
+
+If you use `r Biocpkg("ggtreeSpace")` in published research, please cite:
+
+1. __G Yu__. Data Integration, Manipulation and Visualization of Phylogenetic
+Trees. Chapman and Hall/CRC, 2022. doi: [10.1201/9781003279242](https://doi.org/10.1201/9781003279242).
+
+# Need help?
+
+If you have questions or issues, please visit the
+[ggtree homepage](https://guangchuangyu.github.io/software/ggtree/) or open an
+issue at the
+[ggtreeSpace GitHub issue tracker](https://github.com/YuLab-SMU/ggtreeSpace/issues).

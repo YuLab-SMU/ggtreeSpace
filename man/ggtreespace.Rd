@@ -4,7 +4,7 @@
 \alias{ggtreespace}
 \title{Plot phylomorphospace}
 \usage{
-ggtreespace(tr, trait, mapping = NULL, layout = "equal_angle", ...)
+ggtreespace(tr, trait, mapping = NULL, layout = "equal_angle", ci = FALSE, ...)
 }
 \arguments{
 \item{tr}{a tree object. This should be an object of class that is
@@ -21,11 +21,18 @@ represents a tree tip or node.
     node coordinates.
 
     For a `treedata` object, a character vector of two column names is also
-    accepted; tip-only columns are completed with reconstructed ancestors.}
+    accepted; tip-only columns are completed with reconstructed ancestors.
+    A `prcomp` or `princomp` object is also accepted, using the first two
+    principal components.}
 
 \item{mapping}{aesthetic mapping}
 
 \item{layout}{ggtree layout name, default `"equal_angle"`.}
+
+\item{ci}{logical. If `TRUE`, reconstruct 95% confidence intervals for
+ancestral states with `phytools::fastAnc(..., vars = TRUE, CI = TRUE)` and
+add horizontal and vertical error bars to the plot. This requires
+tip-level trait data.}
 
 \item{...}{additional parameters for customization with `ggtree`. Please
 use `?ggtree::ggtree` for more information.}
@@ -38,7 +45,9 @@ This function plots a phylomorphospace by mapping a tree
 object onto a vector space like morphospace. The trait coordinates are
 placed in the tree data's `x`/`y` columns and plotted through ggtree's
 standard `ggtree()`/`geom_tree()` pipeline, so all ggtree annotation layers
-and data integration via `%<+%` work as usual.
+and data integration via `%<+%` work as usual. Interactive graphics use
+ggtree's ggiraph integration: enable it with `ggtree::ggtree_set_interactive()`
+and map `tooltip` and `data_id` in `mapping`.
 }
 \examples{
 library(ggtree)

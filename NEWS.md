@@ -1,4 +1,9 @@
-# ggtreeSpace 1.11.0.001
+# ggtreeSpace 1.11.0.002
+
++ rename `geom_tsheatmap()` to `geom_tscontour()` (deprecated alias kept) and add `geom_tsdensity()` (2026-12-20, Sun)
++ `ggtreespace()` accepts `prcomp`/`princomp` projections and gains `ci = TRUE` for ancestral-state confidence intervals (2026-12-20, Sun)
++ `phylospm()` gains `diag`, `upper`, `lower`, `mapping`, `facet`, `cor.method` and `bins` options (2026-12-20, Sun)
++ add ggiraph interactive support through ggtree; move the full tutorial into the treedata book and keep a short package vignette pointing to it (2026-12-20, Sun)
 
 + `ggtreespace()` now follows the standard `ggtree()` pipeline and returns a genuine `ggtree` object; trait coordinates are stored in the tree data's `x`/`y` columns before plotting (2026-12-20, Sun)
 + fix trait row alignment and ancestor reconstruction; `geom_treespace()` returns a standard `geom_tree()` layer; remove helper exports `make_ts_data()` and `layout_treespace()` (2026-12-20, Sun)
