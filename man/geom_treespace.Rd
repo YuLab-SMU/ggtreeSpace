@@ -20,7 +20,10 @@ represents a tree tip or node.
     For data equal to the total number of nodes, values are directly used as
     node coordinates. A `prcomp` or `princomp` object is also accepted, in
     which case the first two principal components are used and the axis
-    labels include the percentage of variance explained.}
+    labels include the percentage of variance explained. A `DrResult` from
+    `tidydr::dr()` is accepted as well; its first two dimensions are used
+    and the axis labels report the method and, when available, the
+    percentage of variance explained.}
 
 \item{mapping}{aesthetic mapping}
 

@@ -9,7 +9,8 @@
 #'
 #' @param tr 一个 `phylo` 或 `treedata` 对象。
 #' @param trait 性状数据：两列数值矩阵/数据框（行数为 Ntip 时重建祖先，
-#'   行数为总节点数时直接按节点顺序使用），或 `treedata` 中两列的列名。
+#'   行数为总节点数时直接按节点顺序使用），`treedata` 中两列的列名，
+#'   `prcomp`/`princomp` 对象，或 `tidydr::dr()` 返回的 `DrResult` 对象。
 #' @return fortify 后的树数据框，`x`/`y` 已替换为性状坐标，
 #'   属性 `trait_names` 保存原始性状列名。
 #' @importFrom ape as.phylo Ntip Nnode
@@ -50,6 +51,9 @@
         pct <- trait$sdev^2 / sum(trait$sdev^2) * 100
         pca_names <- sprintf("PC%d (%.1f%%)", 1:2, pct[1:2])
         trait <- trait$scores[, 1:2, drop = FALSE]
+    } else if (inherits(trait, "DrResult")) {
+        pca_names <- dr_axis_labels(trait)
+        trait <- as.matrix(trait$drdata[, 1:2, drop = FALSE])
     }
 
     # ---- 统一成两列数值矩阵 + 原始列名 ----
@@ -204,6 +208,48 @@
 }
 
 
+## tidydr::dr() 结果的坐标取前两维，轴标签结合 `method` 和
+## `eigenvalue_type`：`"sdev"` 时按 eigenvalue^2 / sum 计算方差解释率，
+## `"variance"` 时按 eigenvalue / sum 计算（仅在所有特征值非负时）；
+## 旧版 tidydr（没有这两个字段）退回 Dim1/Dim2。
+dr_axis_labels <- function(trait) {
+    drdata <- trait$drdata
+    if (is.null(drdata) || !(is.matrix(drdata) || is.data.frame(drdata)) ||
+        ncol(drdata) < 2L) {
+        stop("A `DrResult` object must contain at least two dimensions.",
+             call. = FALSE)
+    }
+
+    method <- trait$method
+    if (is.null(method) || length(method) != 1L || is.na(method)) {
+        method <- ""
+    }
+    prefix <- switch(method,
+        prcomp = "PC",
+        princomp = "PC",
+        pcoa = "PCoA",
+        "Dim"
+    )
+
+    eig <- trait$eigenvalue
+    pct <- NULL
+    if (!is.null(eig) && length(eig) >= 2L && all(is.finite(eig))) {
+        if (identical(trait$eigenvalue_type, "sdev") && sum(eig^2) > 0) {
+            pct <- eig^2 / sum(eig^2) * 100
+        } else if (identical(trait$eigenvalue_type, "variance") &&
+                   all(eig >= 0) && sum(eig) > 0) {
+            pct <- eig / sum(eig) * 100
+        }
+    }
+
+    if (!is.null(pct)) {
+        sprintf("%s%d (%.1f%%)", prefix, 1:2, pct[1:2])
+    } else {
+        sprintf("%s%d", prefix, 1:2)
+    }
+}
+
+
 #' A layer of phylomorphospace
 #'
 #' 直接返回一个标准 ggplot2 图层（由 `ggtree::geom_tree()` 构造），
@@ -224,7 +270,10 @@
 #'     For data equal to the total number of nodes, values are directly used as
 #'     node coordinates. A `prcomp` or `princomp` object is also accepted, in
 #'     which case the first two principal components are used and the axis
-#'     labels include the percentage of variance explained.
+#'     labels include the percentage of variance explained. A `DrResult` from
+#'     `tidydr::dr()` is accepted as well; its first two dimensions are used
+#'     and the axis labels report the method and, when available, the
+#'     percentage of variance explained.
 #' @param mapping aesthetic mapping
 #' @param layout ggtree layout name, default `"equal_angle"`.
 #' @param ... additional parameters for customization with `geom_tree`. Please

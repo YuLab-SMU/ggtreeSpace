@@ -1,5 +1,6 @@
-# ggtreeSpace 1.11.0.002
+# ggtreeSpace 1.11.0.003
 
++ `ggtreespace()` and `geom_treespace()` accept `tidydr::dr()` `DrResult` objects, using their first two dimensions; axis labels use the recorded method and eigenvalue semantics (2026-12-20, Sun)
 + rename `geom_tsheatmap()` to `geom_tscontour()` (deprecated alias kept) and add `geom_tsdensity()` (2026-12-20, Sun)
 + `ggtreespace()` accepts `prcomp`/`princomp` projections and gains `ci = TRUE` for ancestral-state confidence intervals (2026-12-20, Sun)
 + `phylospm()` gains `diag`, `upper`, `lower`, `mapping`, `facet`, `cor.method` and `bins` options (2026-12-20, Sun)

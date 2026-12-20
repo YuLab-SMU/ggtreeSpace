@@ -1,6 +1,6 @@
 Package: ggtreeSpace
 Title: Visualizing Phylomorphospaces using 'ggtree'
-Version: 1.11.0.002
+Version: 1.11.0.003
 Authors@R: c(
        person("Guangchuang", "Yu", 
               email = "guangchuangyu@gmail.com", 
@@ -38,6 +38,7 @@ Suggests:
     knitr,
     quarto,
     rmarkdown,
+    tidydr,
     tidytree,
     withr,
     yulab.utils,

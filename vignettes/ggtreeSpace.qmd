@@ -72,7 +72,9 @@ Trait coordinates are stored in the `x`/`y` columns of the tree data, so the
 result is a `ggtree` object and standard layers such as `geom_tiplab()` and
 `geom_tippoint()` work as usual. For the layer form, use
 `ggplot() + geom_treespace(tr, td)`. `ggtreespace()` also accepts `prcomp` and
-`princomp` objects, and `ci = TRUE` adds ancestral-state confidence intervals.
+`princomp` objects, and `tidydr::dr()` `DrResult` objects, in which case the
+first two dimensions are used; `ci = TRUE` adds ancestral-state confidence
+intervals.
 
 Multiple traits can be compared with `phylospm()`:
 

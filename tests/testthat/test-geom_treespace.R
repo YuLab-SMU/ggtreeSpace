@@ -104,6 +104,84 @@ test_that("ggtreespace accepts PCA objects and uses PC labels", {
     expect_equal(p$data$y, p_rev$data$y, ignore_attr = TRUE)
 })
 
+test_that("ggtreespace accepts tidydr DrResult objects", {
+    testthat::skip_if_not_installed("tidydr")
+    set.seed(123)
+    tr <- ape::rtree(12)
+    traits <- phytools::fastBM(tr, nsim = 5)
+
+    d <- tidydr::dr(traits, stats::prcomp)
+    p <- suppressMessages(ggtreeSpace::ggtreespace(tr, d))
+    ref <- suppressMessages(ggtreeSpace::ggtreespace(tr, stats::prcomp(traits)))
+    expect_equal(p$data$x, ref$data$x, ignore_attr = TRUE)
+    expect_equal(p$data$y, ref$data$y, ignore_attr = TRUE)
+
+    pd <- tidydr::dr(stats::dist(traits), ape::pcoa)
+    p_pcoa <- suppressMessages(ggtreeSpace::ggtreespace(tr, pd))
+    ref_pcoa <- suppressMessages(ggtreeSpace::ggtreespace(
+        tr, ape::pcoa(stats::dist(traits))$vectors[, 1:2]
+    ))
+    expect_equal(p_pcoa$data$x, ref_pcoa$data$x, ignore_attr = TRUE)
+    expect_equal(p_pcoa$data$y, ref_pcoa$data$y, ignore_attr = TRUE)
+})
+
+test_that("ggtreespace labels DrResult axes from method and eigenvalue semantics", {
+    set.seed(123)
+    tr <- ape::rtree(12)
+    traits <- phytools::fastBM(tr, nsim = 5)
+    pca <- stats::prcomp(traits)
+    pct <- pca$sdev^2 / sum(pca$sdev^2) * 100
+    d <- structure(
+        list(
+            drdata = as.data.frame(pca$x),
+            eigenvalue = pca$sdev,
+            eigenvalue_type = "sdev",
+            method = "prcomp"
+        ),
+        class = "DrResult"
+    )
+    p <- suppressMessages(ggtreeSpace::ggtreespace(tr, d))
+    expect_identical(p$labels$x, sprintf("PC1 (%.1f%%)", pct[1]))
+    expect_identical(p$labels$y, sprintf("PC2 (%.1f%%)", pct[2]))
+
+    pcoa <- ape::pcoa(stats::dist(traits))
+    eig <- pcoa$values$Eigenvalues
+    d2 <- structure(
+        list(
+            drdata = as.data.frame(pcoa$vectors),
+            eigenvalue = eig,
+            eigenvalue_type = "variance",
+            method = "pcoa"
+        ),
+        class = "DrResult"
+    )
+    p2 <- suppressMessages(ggtreeSpace::ggtreespace(tr, d2))
+    expect_identical(p2$labels$x,
+        sprintf("PCoA1 (%.1f%%)", eig[1] / sum(eig) * 100))
+    expect_identical(p2$labels$y,
+        sprintf("PCoA2 (%.1f%%)", eig[2] / sum(eig) * 100))
+
+    d3 <- d
+    d3$eigenvalue_type <- NULL
+    d3$method <- "unknown"
+    p3 <- suppressMessages(ggtreeSpace::ggtreespace(tr, d3))
+    expect_identical(p3$labels$x, "Dim1")
+    expect_identical(p3$labels$y, "Dim2")
+})
+
+test_that("ggtreespace rejects DrResult with fewer than two dimensions", {
+    set.seed(123)
+    tr <- ape::rtree(10)
+    bad <- structure(
+        list(drdata = data.frame(Dim1 = stats::rnorm(ape::Ntip(tr)))),
+        class = "DrResult"
+    )
+    expect_error(
+        ggtreeSpace::ggtreespace(tr, bad),
+        "at least two dimensions"
+    )
+})
+
 test_that("ggtreespace ci=TRUE adds confidence intervals for ancestral states", {
     set.seed(123)
     tr <- ape::rtree(10)

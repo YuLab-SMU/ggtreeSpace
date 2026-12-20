@@ -23,7 +23,9 @@ represents a tree tip or node.
     For a `treedata` object, a character vector of two column names is also
     accepted; tip-only columns are completed with reconstructed ancestors.
     A `prcomp` or `princomp` object is also accepted, using the first two
-    principal components.}
+    principal components. A `DrResult` from `tidydr::dr()` is accepted as
+    well, using its first two dimensions and the method recorded there for
+    the axis labels.}
 
 \item{mapping}{aesthetic mapping}
 
